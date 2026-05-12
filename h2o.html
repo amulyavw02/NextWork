@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NextWork — Water Theme</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'Suisse Neue';
+      src: url('Suisse Neue Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --font-heading: 'Suisse Neue', 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-body: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --content-w: 720px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    .theme-switcher {
+      position: fixed;
+      top: 22px;
+      right: 24px;
+      z-index: 80;
+      font-family: var(--font-body);
+    }
+
+    .theme-switcher summary {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.28);
+      background: rgba(255,255,255,.14);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 28px -18px rgba(0,0,0,.62);
+      list-style: none;
+    }
+    .theme-switcher summary::-webkit-details-marker { display: none; }
+    .theme-switcher summary svg { width: 16px; height: 16px; }
+
+    .theme-menu {
+      position: absolute;
+      top: 42px;
+      right: 0;
+      width: 218px;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(27,25,24,.08);
+      background: rgba(255, 252, 247, 0.96);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      box-shadow: 0 16px 34px -18px rgba(0,0,0,.38);
+    }
+
+    .theme-menu a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: rgba(27,25,24,.68);
+      text-decoration: none;
+      font-size: 17px;
+      font-weight: 400;
+    }
+    .theme-menu a:hover {
+      background: rgba(27,25,24,.06);
+      color: #1b1918;
+    }
+    .theme-menu a[aria-current="page"] {
+      color: #1b1918;
+      background: rgba(237, 230, 224, 0.92);
+    }
+    .theme-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+    .theme-dot.shade {
+      background: linear-gradient(135deg, #fffaf3 0 48%, #d7cbbd 52% 100%);
+      box-shadow: inset 0 0 0 1px rgba(27,25,24,.05);
+    }
+    .theme-dot.water {
+      background: linear-gradient(90deg, #f8fbff 0 48%, #9ed3ee 52% 100%);
+      box-shadow: inset 0 0 0 1px rgba(27,25,24,.05);
+    }
+
+    /* ── WebGL water background ──────────────────────────────── */
+    #water-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+    }
+    /* jquery.ripples injects a <canvas> inside; keep it filling the div */
+    #water-bg canvas {
+      position: absolute !important;
+      inset: 0;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* ── Page content ────────────────────────────────────────── */
+    .page {
+      position: relative;
+      z-index: 2;
+      max-width: var(--content-w);
+      margin: 0 auto;
+      padding: 96px 40px 150px;
+    }
+
+    /* ── Frosted-glass card ──────────────────────────────────── */
+    .card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 16px;
+      padding: 40px;
+      margin-bottom: 76px;
+    }
+
+    /* ── Logo ────────────────────────────────────────────────── */
+    .logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+    .logo-btn {
+      width: 56px;
+      height: 56px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-btn svg { width: 30px; height: 30px; }
+
+    /* ── Hero ────────────────────────────────────────────────── */
+    .hero { text-align: center; margin-bottom: 0; }
+    .hero h1 {
+      font-family: var(--font-body);
+      font-size: clamp(40px, 6.2vw, 78px);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.05;
+      color: #ffffff;
+      text-transform: uppercase;
+      max-width: 14ch;
+      margin: 0 auto 20px;
+      text-shadow: 0 2px 24px rgba(0,0,0,0.25);
+      text-wrap: balance;
+    }
+    .byline {
+      margin-top: 28px;
+      font-size: 17px;
+      color: rgba(255,255,255,0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .byline .sep { opacity: 0.4; }
+
+    /* ── Browser mockup ──────────────────────────────────────── */
+    .browser {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+    }
+    .browser-bar {
+      background: rgba(20,60,100,0.6);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .url-bar {
+      flex: 1;
+      background: rgba(255,255,255,0.12);
+      height: 22px;
+      border-radius: 6px;
+      margin-left: 10px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+    }
+    .url-bar span {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.55);
+      font-family: 'SF Mono', monospace;
+    }
+    .browser-body {
+      background: rgba(255,255,255,0.94);
+      color: #1a1a1a;
+      padding: 28px 32px 32px;
+    }
+    .browser-body .site-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #2563eb;
+      margin-bottom: 6px;
+    }
+    .browser-body .site-highlight {
+      background: #bfdbfe;
+      color: #1e40af;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 5px;
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+    .browser-body p {
+      font-size: 0.83rem;
+      color: #444;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+    .browser-body .about-head {
+      font-weight: 700;
+      color: #111;
+      font-size: 0.88rem;
+      margin-top: 14px;
+      margin-bottom: 4px;
+    }
+
+    .hero-card {
+      padding: 20px;
+      margin-top: 64px;
+      margin-bottom: 96px;
+    }
+
+    /* ── Divider ─────────────────────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: rgba(255,255,255,0.18);
+      margin: 96px 0 80px;
+    }
+
+    /* ── Content sections ────────────────────────────────────── */
+    .section {
+      margin-bottom: 76px;
+    }
+    .section:last-child {
+      margin-bottom: 0;
+    }
+    .section h2 {
+      font-family: var(--font-heading);
+      font-size: 32px;
+      line-height: 1.25;
+      font-weight: 500;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+      margin-bottom: 30px;
+      text-wrap: balance;
+    }
+    .section h3 {
+      font-family: var(--font-heading);
+      font-size: 17px;
+      line-height: 1.35;
+      font-weight: 600;
+      color: #ffffff;
+      margin: 0 0 10px;
+      text-wrap: balance;
+    }
+    .section p {
+      font-family: var(--font-body);
+      width: 100%;
+      max-width: none;
+      font-size: 15px;
+      color: rgba(255,255,255,0.85);
+      line-height: 1.7;
+      margin-bottom: 30px;
+      text-wrap: pretty;
+    }
+    .section p:last-child {
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 78px 22px 120px;
+      }
+      .hero h1 {
+        font-size: clamp(34px, 9vw, 54px);
+      }
+      .card {
+        padding: 28px 24px;
+      }
+      .hero-card {
+        padding: 20px;
+        margin-top: 64px;
+        margin-bottom: 96px;
+      }
+      .section h2 {
+        font-size: 26px;
+      }
+      .section p {
+        font-size: 15px;
+      }
+    }
+
+    /* ── Floating bubbles ────────────────────────────────────── */
+    .bubble {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(110vh) scale(0.4); opacity: 0; }
+      8%   { opacity: 1; }
+      92%  { opacity: 0.6; }
+      100% { transform: translateY(-60px) scale(1); opacity: 0; }
+    }
+
+  </style>
+</head>
+<body>
+
+<details class="theme-switcher">
+  <summary aria-label="Switch theme">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 6.66665V2.39998C12 2.02665 12 1.83998 11.9273 1.69731C11.8634 1.57188 11.7614 1.46989 11.636 1.40598C11.4933 1.33331 11.3067 1.33331 10.9333 1.33331H5.06667C4.69333 1.33331 4.50667 1.33331 4.364 1.40598C4.23856 1.46989 4.13658 1.57188 4.07267 1.69731C4 1.83998 4 2.02665 4 2.39998V6.66665M12 6.66665H4M12 6.66665V6.79998C12 7.91998 12 8.47998 11.782 8.90798C11.5903 9.28429 11.2843 9.59024 10.908 9.78198C10.48 9.99998 9.92 9.99998 8.8 9.99998H7.2C6.08 9.99998 5.52 9.99998 5.092 9.78198C4.71569 9.59024 4.40974 9.28429 4.218 8.90798C4 8.47998 4 7.91998 4 6.79998V6.66665M9.66667 9.99998V13C9.66667 13.442 9.49107 13.8659 9.17851 14.1785C8.86595 14.4911 8.44203 14.6666 8 14.6666C7.55797 14.6666 7.13405 14.4911 6.82149 14.1785C6.50893 13.8659 6.33333 13.442 6.33333 13V9.99998" stroke="#E8F6FF" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </summary>
+  <nav class="theme-menu" aria-label="Theme options">
+    <a href="index.html"><span class="theme-dot shade" aria-hidden="true"></span>Sunny Mode</a>
+    <a href="h2o.html" aria-current="page"><span class="theme-dot water" aria-hidden="true"></span>H2O</a>
+  </nav>
+</details>
+
+<!-- ── Layer 0: WebGL water (jquery.ripples lives here) ───────── -->
+<div id="water-bg"></div>
+
+<!-- ── Layer 2: scrollable page content ───────────────────────── -->
+<div class="page">
+
+  <div class="logo-wrap">
+    <div class="logo-btn">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g clip-path="url(#logo-clip)">
+          <rect width="100" height="100" rx="50" fill="white"/>
+          <line y1="50.7134" x2="99" y2="50.7134" stroke="black" stroke-width="3"/>
+          <path d="M11.5506 15.6044C5.98705 21.7214 99.64 50.7416 99.64 50.7416" stroke="black" stroke-width="3"/>
+          <path d="M10.149 84.4744C4.46921 78.9345 99.6213 49.6591 99.6213 49.6591" stroke="black" stroke-width="3"/>
+          <path d="M39.7952 0C40.5001 5.71329 100.018 51 100.018 51" stroke="black" stroke-width="3"/>
+          <path d="M38.2661 100.402C29.9135 99.7133 99.9999 49.4017 99.9999 49.4017" stroke="black" stroke-width="3"/>
+        </g>
+        <rect x="2" y="2" width="96" height="96" rx="48" stroke="black" stroke-width="4"/>
+        <defs>
+          <clipPath id="logo-clip">
+            <rect width="100" height="100" rx="50" fill="white"/>
+          </clipPath>
+        </defs>
+      </svg>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>Ship a Landing Page with v0 and Vercel</h1>
+    <div class="byline">
+      <span>By Amulya Vijaywargiya</span>
+      <span class="sep">|</span>
+      <span>May 2026</span>
+    </div>
+  </div>
+
+  <!-- Hero browser mockup -->
+  <div class="card hero-card">
+    <div class="browser">
+      <div class="browser-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <div class="url-bar">
+          <span>captain-america.s3-website-us-east-1.amazonaws.com</span>
+        </div>
+      </div>
+      <div class="browser-body">
+        <div class="site-title">Hello! I'm Captain America</div>
+        <div class="site-highlight">This website is running without any servers. It is hosted entirely on cloud storage.</div>
+        <p>I'm learning cloud computing and this is my first project. I created an S3 bucket, uploaded the HTML file, and configured it for static website hosting.</p>
+        <p class="about-head">About Me</p>
+        <p>I am new to IT coming from an Accounting field. I'm interested in becoming a Cloud Engineer and really excited about learning DevOps, AWS &amp; Azure.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 1 -->
+  <div class="card">
+    <section class="section">
+      <h2>Generating an E&#8209;Commerce App with&nbsp;AI</h2>
+
+      <h3>Setting Up Your v0 Prompt</h3>
+      <p>In this step, I'm going to use v0 to generate a fully functional e-commerce app. My app will include a product listing page, a shopping cart, and a checkout flow — all styled with Tailwind CSS.</p>
+
+      <h3>Iterating on Your v0 Prompt</h3>
+      <p>In this secret mission, I'm going to refine my app by using v0 to iterate on the initial design. I'll adjust the color scheme, improve the product card layout, and add responsive breakpoints for mobile.</p>
+
+      <h3>Connecting to Vercel for Deployment</h3>
+      <p>Once I'm happy with the design, I'll push my project to GitHub and connect it to Vercel. Every push to main will trigger an automatic production build and deployment.</p>
+    </section>
+  </div>
+
+  <!-- Section 2 -->
+  <div class="card">
+    <section class="section">
+      <h2>Launching a Live Website on the Cloud</h2>
+
+      <h3>Making the site publicly accessible</h3>
+      <p>I changed the permission of the bucket policy and then added a bucket policy for public read access so that the static website URL works on the browser.</p>
+
+      <h3>Configuring Static Website Hosting</h3>
+      <p>In the S3 bucket properties, I enabled static website hosting and set index.html as the default document. This gives us a public endpoint URL that serves the website directly from the bucket — no server required.</p>
+
+      <h3>Testing the Live URL</h3>
+      <p>After enabling static website hosting, S3 provides an endpoint URL. I copied it into the browser and saw my webpage load successfully — the site is now live on the internet for anyone to visit.</p>
+    </section>
+  </div>
+
+</div>
+
+<!-- ── Scripts ────────────────────────────────────────────────── -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.ripples/0.5.3/jquery.ripples.min.js"></script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   1. BAKE the water gradient + noise into a JPEG data-URL
+      jquery.ripples requires a real image URL (not a CSS gradient)
+   ═══════════════════════════════════════════════════════════════ */
+function buildBackgroundDataURL() {
+  // Use a fixed 1920×1080 regardless of device pixel ratio —
+  // background-size:cover will handle scaling.
+  const W = 1920, H = 1080;
+  const c   = document.createElement('canvas');
+  c.width   = W;
+  c.height  = H;
+  const ctx = c.getContext('2d');
+
+  // Water gradient: navy → mid-blue → cyan
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0,    '#1a3a5c');
+  grad.addColorStop(0.48, '#2980b9');
+  grad.addColorStop(1,    '#4ab8d8');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Film-grain noise at 15% opacity
+  const noiseC   = document.createElement('canvas');
+  noiseC.width   = W;
+  noiseC.height  = H;
+  const nCtx     = noiseC.getContext('2d');
+  const imgData  = nCtx.createImageData(W, H);
+  const d        = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = Math.random() * 255 | 0;
+    d[i] = d[i+1] = d[i+2] = v;
+    d[i+3] = 38;              // 0.15 × 255 ≈ 38
+  }
+  nCtx.putImageData(imgData, 0, 0);
+  ctx.drawImage(noiseC, 0, 0);
+
+  // Soft corner vignette
+  const vig = ctx.createRadialGradient(W/2, H/2, H*0.08, W/2, H/2, H*0.9);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.38)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
+
+  return c.toDataURL('image/jpeg', 0.92);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   2. INIT jquery.ripples on #water-bg
+      Must be served over HTTP (not file://) for WebGL textures.
+      Correct API method is .ripples('drop', x, y, radius, strength).
+   ═══════════════════════════════════════════════════════════════ */
+const $water   = $('#water-bg');
+const bgDataUrl = buildBackgroundDataURL();
+
+$water.css({ 'background-image': 'url(' + bgDataUrl + ')', 'background-size': 'cover' });
+
+try {
+  $water.ripples({
+    resolution:  512,
+    perturbance: 0.04,
+    interactive: false,   // we forward all events manually below
+    imageUrl:    bgDataUrl,
+  });
+
+  /* ─────────────────────────────────────────────────────────────
+     3. FORWARD events from content layer → water layer.
+        The correct jquery.ripples method is 'drop', not 'ripple'.
+     ───────────────────────────────────────────────────────────── */
+  let lastMove = 0;
+
+  // Mousemove → gentle continuous drops (throttled to ~60 fps)
+  document.addEventListener('mousemove', function(e) {
+    const now = Date.now();
+    if (now - lastMove < 16) return;
+    lastMove = now;
+    $water.ripples('drop', e.clientX, e.clientY, 14, 0.02);
+  });
+
+  // Click → strong burst drop
+  document.addEventListener('click', function(e) {
+    $water.ripples('drop', e.clientX, e.clientY, 30, 0.08);
+  });
+
+  // Touch start → click-strength drop
+  document.addEventListener('touchstart', function(e) {
+    for (const t of e.touches) {
+      $water.ripples('drop', t.clientX, t.clientY, 30, 0.08);
+    }
+  }, { passive: true });
+
+  // Touch move → trailing drops
+  document.addEventListener('touchmove', function(e) {
+    const now = Date.now();
+    if (now - lastMove < 32) return;
+    lastMove = now;
+    for (const t of e.touches) {
+      $water.ripples('drop', t.clientX, t.clientY, 14, 0.02);
+    }
+  }, { passive: true });
+
+} catch (err) {
+  console.warn('jquery.ripples error:', err);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   4. BUBBLES — gentle ambient spheres rising from the bottom
+   ═══════════════════════════════════════════════════════════════ */
+function spawnBubble() {
+  const el = document.createElement('div');
+  el.className = 'bubble';
+  const size = Math.random() * 8 + 3;
+  const x    = Math.random() * 100;
+  const dur  = Math.random() * 14 + 9;
+  const del  = Math.random() * 4;
+  const op   = (Math.random() * 0.1 + 0.04).toFixed(2);
+  el.style.cssText = `
+    width:${size}px; height:${size}px;
+    left:${x}vw; bottom:-20px;
+    background:rgba(255,255,255,${op});
+    border:1px solid rgba(255,255,255,${Math.min(1, +op * 2).toFixed(2)});
+    animation-duration:${dur}s;
+    animation-delay:${del}s;
+  `;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), (dur + del + 1) * 1000);
+}
+
+for (let i = 0; i < 12; i++) spawnBubble();
+setInterval(spawnBubble, 1100);
+</script>
+
+</body>
+</html>
